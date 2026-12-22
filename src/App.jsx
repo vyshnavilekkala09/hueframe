@@ -47,6 +47,7 @@ export default function App() {
   const [palette, setPalette] = useState(["#c7a68c","#e5d5c4","#7f7775","#a4aaa0","#554e4d"]);
   const [activeTemplate, setActiveTemplate] = useState("ivory");
   const [backgroundStyle, setBackgroundStyle] = useState("gradient");
+  const [activeBackground, setActiveBackground] = useState(null);
   const [brightness, setBrightness] = useState(100);
   const [softness, setSoftness] = useState(12);
   const [showFrame, setShowFrame] = useState(true);
@@ -104,6 +105,7 @@ export default function App() {
     const colors = backgroundDoc.background?.colors || palette;
     setPalette(colors.concat(colors).slice(0, 5));
     setBackgroundStyle(backgroundDoc.background?.type === "solid" ? "solid" : backgroundDoc.background?.type === "midnight" ? "midnight" : "editorial");
+    setActiveBackground(backgroundDoc);
     setPage("studio");
     setToast(backgroundDoc.name + " applied to the current album design");
   }
@@ -132,7 +134,7 @@ export default function App() {
   }
 
   function saveProject() {
-    const project = { id: makeId(), name: projectName.trim() || "Untitled album", template: activeTemplate, palette, photoNames: photos.map(p => p.name), updated: new Date().toISOString(), backgroundStyle };
+    const project = { id: makeId(), name: projectName.trim() || "Untitled album", template: activeTemplate, palette, photoNames: photos.map(p => p.name), updated: new Date().toISOString(), backgroundStyle, backgroundDocument: activeBackground };
     setProjects(old => [project, ...old.filter(p => p.name !== project.name)].slice(0,30));
     setToast("Project saved in this browser");
   }
@@ -142,6 +144,7 @@ export default function App() {
     setActiveTemplate(project.template || "ivory");
     setPalette(project.palette || palette);
     setBackgroundStyle(project.backgroundStyle || "gradient");
+    setActiveBackground(project.backgroundDocument || null);
     setPage("studio");
   }
 
@@ -278,7 +281,7 @@ export default function App() {
                 </label>
               </div>
             </section>
-            <section className="canvas-panel"><div className="canvas-top"><div><span className="eyebrow-small">LIVE PREVIEW</span><strong>Album cover / front page</strong></div><span className="canvas-size"><Monitor size={14}/> 1800 × 1200</span></div><div className="preview-stage"><div className="album-canvas" style={{background,filter:"brightness("+brightness+"%)"}}>{photos[0]&&<img className="canvas-photo" src={photos[0].url} style={{filter:"blur("+softness+"px) brightness(.72)"}}/>}<div className="canvas-shade"/>{showFrame&&<div className="canvas-frame"><span>✧</span><span>✧</span></div>}<div className="canvas-title"><small>A COLLECTION OF BEAUTIFUL MOMENTS</small><h2>{projectName || "Our story"}</h2><i>{chosenTemplate.name}</i></div><span className="canvas-page">01 — 02</span></div></div><div className="canvas-footer"><span><span className="live-dot"/> Preview updates as you design</span><span>{chosenTemplate.category} · {chosenTemplate.mood}</span></div><div className="project-name-field"><label htmlFor="project-name">Album title</label><input id="project-name" value={projectName} onChange={e=>setProjectName(e.target.value)} placeholder="Give your album a name"/></div><div className="applied-template"><div className="template-thumb" style={{background:"linear-gradient(135deg,"+chosenTemplate.colors[0]+","+chosenTemplate.colors[1]+","+chosenTemplate.colors[2]+")"}}/><div><small>SELECTED TEMPLATE</small><strong>{chosenTemplate.name}</strong><span>{chosenTemplate.description}</span></div><button className="text-btn" onClick={()=>setPage("templates")}>Change <ChevronRight size={14}/></button></div></section>
+            <section className="canvas-panel"><div className="canvas-top"><div><span className="eyebrow-small">LIVE PREVIEW</span><strong>Album cover / front page</strong></div><span className="canvas-size"><Monitor size={14}/> 1800 × 1200</span></div><div className="preview-stage"><div className="album-canvas" style={{background:activeBackground ? backgroundCss(activeBackground) : background,filter:"brightness("+brightness+"%)"}}>{photos[0]&&<img className="canvas-photo" src={photos[0].url} style={{filter:"blur("+softness+"px) brightness(.72)"}}/>}<div className="canvas-shade"/>{showFrame&&<div className="canvas-frame"><span>✧</span><span>✧</span></div>}<div className="canvas-title"><small>A COLLECTION OF BEAUTIFUL MOMENTS</small><h2>{projectName || "Our story"}</h2><i>{chosenTemplate.name}</i></div><span className="canvas-page">01 — 02</span></div></div><div className="canvas-footer"><span><span className="live-dot"/> Preview updates as you design</span><span>{chosenTemplate.category} · {chosenTemplate.mood}</span></div><div className="project-name-field"><label htmlFor="project-name">Album title</label><input id="project-name" value={projectName} onChange={e=>setProjectName(e.target.value)} placeholder="Give your album a name"/></div><div className="applied-template"><div className="template-thumb" style={{background:"linear-gradient(135deg,"+chosenTemplate.colors[0]+","+chosenTemplate.colors[1]+","+chosenTemplate.colors[2]+")"}}/><div><small>SELECTED TEMPLATE</small><strong>{chosenTemplate.name}</strong><span>{chosenTemplate.description}</span></div><button className="text-btn" onClick={()=>setPage("templates")}>Change <ChevronRight size={14}/></button></div></section>
           </div>
         </div>}
 
