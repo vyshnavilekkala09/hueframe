@@ -221,9 +221,9 @@ export default function App() {
                   <div><strong>Fine-tune</strong><small>Adjust the atmosphere</small></div>
                 </div>
                 <label className="range-label">Brightness <output>{brightness}%</output></label>
-                <input className="range" type="range" min="70" max="125" value={brightness} onChange={e => setBrightness(Number(e.target.value)} />
+                <input className="range" type="range" min="70" max="125" value={brightness} onChange={e => setBrightness(Number(e.target.value))} />
                 <label className="range-label">Photo softness <output>{softness}px</output></label>
-                <input className="range" type="range" min="0" max="40" value={softness} onChange={e => setSoftness(Number(e.target.value)} />
+                <input className="range" type="range" min="0" max="40" value={softness} onChange={e => setSoftness(Number(e.target.value))} />
                 <label className="check-label">
                   <input type="checkbox" checked={showFrame} onChange={e => setShowFrame(e.target.checked)} />
                   Add delicate frame details
