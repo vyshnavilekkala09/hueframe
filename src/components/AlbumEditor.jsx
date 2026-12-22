@@ -23,13 +23,14 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
  const [notice,setNotice]=useState("Drag a photo onto a frame. Drag inside a filled frame to reposition its crop.");
  const [historyVersion,setHistoryVersion]=useState(0);
  const cropDrag=useRef(null);
- const history=useRef({past:[],future:[],last:JSON.stringify(readSavedPages()),applying:false});
+ const history=useRef({past:[],future:[],last:null,applying:false});
  const page=pages[active]||pages[0];
  const layout=layouts.find(x=>x.id===page.layout)||layouts[0];
  const photoById=id=>photos.find(p=>p.id===id);
  useEffect(()=>{
    const current=JSON.stringify(pages);
-   if(history.current.applying){history.current.last=current;history.current.applying=false;}
+   if(history.current.last===null){history.current.last=current;}
+   else if(history.current.applying){history.current.last=current;history.current.applying=false;}
    else if(current!==history.current.last){history.current.past.push(history.current.last);if(history.current.past.length>60)history.current.past.shift();history.current.future=[];history.current.last=current;}
    setHistoryVersion(version=>version+1);
    try{localStorage.setItem(STORAGE_KEY,JSON.stringify({pages,activePage:active,updatedAt:new Date().toISOString()}))}
