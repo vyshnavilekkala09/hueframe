@@ -32,7 +32,7 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
      ctx.fillStyle="#e4ddd3";ctx.fillRect(x,y,w,h);if(p){await new Promise(resolve=>{const img=new Image();img.onload=()=>{const scale=Math.max(w/img.width,h/img.height),iw=img.width*scale,ih=img.height*scale;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);ctx.restore();resolve();};img.onerror=resolve;img.src=p.url;});}
      ctx.strokeStyle="#ffffff";ctx.lineWidth=7;ctx.strokeRect(x+4,y+4,w-8,h-8);
    }
-   ctx.fillStyle=page.background==="#f4eee5"?"#725f50":"#fff";ctx.textAlign=page.titleAlign;ctx.font="italic "+(page.titleSize*2)+"px Georgia";const tx=page.titleAlign==="left"?250:page.titleAlign==="right"?3350:1800;ctx.fillText(page.title,tx,1100);ctx.font="44px Georgia";ctx.fillText(page.subtitle,tx,1160);
+   ctx.fillStyle=page.background==="#f4eee5"?"#725f50":"#fff";ctx.textAlign=page.titleAlign;ctx.font="italic "+(page.titleSize*2)+"px Georgia";const tx=page.titleAlign==="left"?250:page.titleAlign==="right"?3350:1800;const ty=page.titlePosition==="top"?220:page.titlePosition==="center"?620:1080;ctx.fillText(page.title,tx,ty);ctx.font="44px Georgia";ctx.fillText(page.subtitle,tx,ty+58);if(page.ornament){ctx.textAlign="center";ctx.font="56px Georgia";ctx.fillStyle="#d7bd8c";ctx.fillText("✦",1800,105);}
    canvas.toBlob(blob=>{if(!blob)return;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="spreadly-"+page.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.click();URL.revokeObjectURL(a.href);});};
    await draw();setNotice("Print-size spread exported at 300-DPI dimensions (3600 × 1200 px).");
  };
