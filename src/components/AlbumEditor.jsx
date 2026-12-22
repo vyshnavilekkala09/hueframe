@@ -14,7 +14,23 @@ const STORAGE_KEY="spreadly-album-editor-v2";
 const initialPage=(n=1)=>({id:"page-"+Date.now()+"-"+n,name:"Page "+n,layout:"hero-collage",photoIds:[],photoZoom:{},background:"#f4eee5",backgroundDocument:null,title:n===1?"A story to remember":"Beautiful moments",subtitle:"Together, forever",titleAlign:"center",titlePosition:"bottom",titleSize:30,ornament:true});
 function readSavedPages(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");return Array.isArray(value?.pages)&&value.pages.length?value.pages:[initialPage()]}catch{return [initialPage()]}}
 function cssForPage(page){return page.backgroundDocument?backgroundCss(page.backgroundDocument):page.background}
-function ornamentFor(asset){return asset==="mandala"?"✺":asset==="floral"?"❀":asset==="botanical"?"❧":asset==="gold"?"✧":""}
+function ornamentFor(asset){return asset==="mandala"?"✺":asset==="floral"?"❀":asset==="botanical"?"❧":asset==="gold"?"❦":""}
+function drawBackgroundOrnament(ctx, layer, width=3600, height=1200){
+ const asset=layer.asset;if(!asset||asset==="none")return;
+ const x=(layer.x??.08)*width,y=(layer.y??.08)*height,size=260*(layer.scale??1),color=asset==="gold"?"#e8c98d":"#ead4ad";
+ ctx.save();ctx.translate(x,y);ctx.rotate((layer.rotation??0)*Math.PI/180);ctx.globalAlpha=layer.opacity??.32;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=8;ctx.lineCap="round";ctx.lineJoin="round";
+ if(asset==="mandala"){
+  for(let ring=1;ring<=3;ring++){ctx.beginPath();ctx.arc(0,0,size*ring*.22,0,Math.PI*2);ctx.stroke();}
+  for(let i=0;i<16;i++){ctx.save();ctx.rotate(i*Math.PI/8);ctx.beginPath();ctx.ellipse(0,-size*.55,size*.10,size*.34,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+ }else if(asset==="floral"){
+  for(let i=0;i<8;i++){ctx.save();ctx.rotate(i*Math.PI/4);ctx.beginPath();ctx.ellipse(0,-size*.22,size*.13,size*.28,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  ctx.beginPath();ctx.arc(0,0,size*.09,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(size*.12,size*.2);ctx.bezierCurveTo(size*.45,size*.3,size*.42,size*.65,size*.8,size*.72);ctx.stroke();
+ }else{
+  ctx.beginPath();ctx.moveTo(-size*.12,size*.75);ctx.bezierCurveTo(-size*.05,size*.25,size*.15,-size*.1,size*.1,-size*.72);ctx.stroke();
+  for(let i=0;i<5;i++){const yy=size*(.5-i*.28);ctx.save();ctx.translate(0,yy);ctx.rotate(i%2?-.65:.65);ctx.beginPath();ctx.ellipse(size*.17,0,size*.12,size*.27,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(asset==="gold"){ctx.beginPath();ctx.arc(size*.1,-size*.55,size*.2,Math.PI*.15,Math.PI*1.45);ctx.stroke();}
+ }ctx.restore();
+}
 
 export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgrounds=[]}){
  const [pages,setPages]=useState(readSavedPages);
@@ -57,8 +73,8 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
    if(colors?.length>1){const grad=ctx.createLinearGradient(0,0,3600,1200);colors.forEach((c,i)=>grad.addColorStop(i/Math.max(1,colors.length-1),c));ctx.fillStyle=page.backgroundDocument.background.type==="solid"?colors[0]:grad}
    else ctx.fillStyle=page.background;
    ctx.fillRect(0,0,3600,1200);
-   const asset=page.backgroundDocument?.layers?.find(x=>x.visible!==false)?.asset;
-   if(asset){ctx.save();ctx.globalAlpha=.32;ctx.fillStyle="#e8c98d";ctx.font="260px Georgia";ctx.textAlign="center";ctx.fillText(ornamentFor(asset),asset==="gold"?3200:1800,asset==="gold"?260:240);ctx.restore()}
+   // Render editable decorative layers as original vector artwork, not icon-font glyphs.
+   for(const layer of page.backgroundDocument?.layers||[]){if(layer.visible===false)continue;drawBackgroundOrnament(ctx,layer)}
    for(let i=0;i<layout.slots.length;i++){const s=layout.slots[i],p=photoById(page.photoIds[i]),x=s.x*36,y=s.y*12,w=s.w*36,h=s.h*12;ctx.fillStyle="#e4ddd3";ctx.fillRect(x,y,w,h);
      if(p)await new Promise(resolve=>{const img=new Image();img.onload=()=>{const zoom=Number(page.photoZoom?.[i]||100)/100,scale=Math.max(w/img.width,h/img.height)*zoom,iw=img.width*scale,ih=img.height*scale,position=page.photoPosition?.[i]||{x:0,y:0};ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(img,x+(w-iw)/2+(position.x/100)*w,y+(h-ih)/2+(position.y/100)*h,iw,ih);ctx.restore();resolve()};img.onerror=resolve;img.src=p.url});
      ctx.strokeStyle="#ffffff";ctx.lineWidth=7;ctx.strokeRect(x+4,y+4,w-8,h-8);
