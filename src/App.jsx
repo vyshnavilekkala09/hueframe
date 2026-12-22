@@ -191,7 +191,7 @@ export default function App() {
       </aside>
 
       <main className="main">
-        <header className="topbar"><button className="mobile-menu" onClick={() => setMobileNav(!mobileNav)}><Menu size={20}/></button><div className="breadcrumb">Workspace <ChevronRight size={14}/> <strong>{navItems.find(n=>n.id===page)?.label || "Workspace"}</strong></div><div className="top-actions"><span className="local-badge"><span/> Saved locally</span><button className="help-icon" onClick={() => setPage("help")} aria-label="Help"><CircleHelp size={18}/></button></div></header>
+        <header className="topbar"><button className="mobile-menu" onClick={() => setMobileNav(!mobileNav)}><Menu size={20}/></button><div className="breadcrumb">Workspace <ChevronRight size={14}/> <strong>{navItems.find(n=>n.id===page)?.label || "Workspace"}</strong></div><div className="top-actions"><span className="local-badge"><span/> Spreadly editor update · Saved locally</span><button className="help-icon" onClick={() => setPage("help")} aria-label="Help"><CircleHelp size={18}/></button></div></header>
 
         {page === "home" && <div className="page-content">
           <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR CREATIVE WORKSPACE</div><h1>Make room for <em>beautiful stories.</em></h1><p>Build thoughtful album backgrounds inspired by the colors in your photographs.</p></div><button className="primary-btn" onClick={() => setPage("studio")}><Plus size={17}/> Create new album</button></section>
