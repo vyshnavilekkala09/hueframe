@@ -47,14 +47,14 @@ export default function App() {
   const [showFrame, setShowFrame] = useState(true);
   const [projectName, setProjectName] = useState("Our story");
   const [projects, setProjects] = useState(() => {
-    try { return JSON.parse(localStorage.getItem("hueframe-projects") || "[]"); } catch { return []; }
+    try { return JSON.parse(localStorage.getItem("spreadly-projects") || "[]"); } catch { return []; }
   });
   const [templateFilter, setTemplateFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState("");
   const inputRef = useRef(null);
 
-  useEffect(() => { localStorage.setItem("hueframe-projects", JSON.stringify(projects)); }, [projects]);
+  useEffect(() => { localStorage.setItem("spreadly-projects", JSON.stringify(projects)); }, [projects]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(""), 2600); return () => clearTimeout(timer); }, [toast]);
 
   const chosenTemplate = starterTemplates.find(t => t.id === activeTemplate) || starterTemplates[0];
@@ -115,8 +115,8 @@ export default function App() {
       ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.shadowColor = "#0005"; ctx.shadowBlur = 16;
       ctx.font = "24px Arial"; ctx.fillText("A COLLECTION OF BEAUTIFUL MOMENTS",900,390);
       ctx.font = "italic 104px Georgia"; ctx.fillText(projectName || "Our story",900,545);
-      ctx.font = "28px Georgia"; ctx.fillText("Designed with HueFrame",900,635);
-      canvas.toBlob(blob => { if (!blob) return; const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="hueframe-"+(projectName.toLowerCase().replace(/[^a-z0-9]+/g,"-") || "album")+".png"; a.click(); URL.revokeObjectURL(a.href); setToast("PNG export ready"); });
+      ctx.font = "28px Georgia"; ctx.fillText("Designed with Spreadly",900,635);
+      canvas.toBlob(blob => { if (!blob) return; const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="spreadly-"+(projectName.toLowerCase().replace(/[^a-z0-9]+/g,"-") || "album")+".png"; a.click(); URL.revokeObjectURL(a.href); setToast("PNG export ready"); });
     };
     if (photos[0]) {
       const img = new Image(); img.onload = () => { ctx.save(); ctx.globalAlpha=.22; ctx.filter="blur(" + Math.round(softness/4) + "px) brightness(" + brightness + "%)"; ctx.drawImage(img,950,90,760,1020); ctx.restore(); finish(); }; img.src=photos[0].url;
@@ -129,12 +129,12 @@ export default function App() {
   return (
     <div className="shell">
       <aside className={"sidebar " + (mobileNav ? "sidebar-open" : "")}>
-        <div className="logo" onClick={() => {setPage("home");setMobileNav(false);}}><span className="logo-icon"><BookOpen size={21}/></span><span>hue<span>frame</span></span></div>
+        <div className="logo" onClick={() => {setPage("home");setMobileNav(false);}}><span className="logo-icon"><BookOpen size={21}/></span><span>spread<span>ly</span></span></div>
         <div className="workspace-label">WORKSPACE</div>
         <nav>{navItems.map(item => { const Icon=item.icon; return <button key={item.id} className={"nav-link " + (page===item.id ? "selected" : "")} onClick={() => {setPage(item.id);setMobileNav(false);}}><Icon size={17}/><span>{item.label}</span>{item.id==="projects" && projects.length>0 && <small>{projects.length}</small>}</button>; })}</nav>
         <div className="sidebar-bottom">
           <div className="plan-card"><div className="plan-icon"><Sparkles size={16}/></div><strong>Your creative space</strong><p>All the tools to shape your next album story.</p><button onClick={() => setPage("help")}>Explore tips <ArrowUpRight size={13}/></button></div>
-          <div className="profile-row"><div className="avatar">H</div><div><strong>HueFrame Studio</strong><small>Personal workspace</small></div><Settings size={16}/></div>
+          <div className="profile-row"><div className="avatar">S</div><div><strong>Spreadly Studio</strong><small>Personal workspace</small></div><Settings size={16}/></div>
         </div>
       </aside>
 
@@ -145,7 +145,7 @@ export default function App() {
           <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR CREATIVE WORKSPACE</div><h1>Make room for <em>beautiful stories.</em></h1><p>Build thoughtful album backgrounds inspired by the colors in your photographs.</p></div><button className="primary-btn" onClick={() => setPage("studio")}><Plus size={17}/> Create new album</button></section>
           <section className="hero-card"><div className="hero-copy"><span className="hero-kicker">INTRODUCING YOUR ALBUM STUDIO</span><h2>From a single photo<br/>to a whole moodboard.</h2><p>Find a palette, choose a style and shape a visual story that feels uniquely yours.</p><button className="light-btn" onClick={() => setPage("studio")}>Open album studio <ArrowUpRight size={15}/></button></div><div className="hero-art"><div className="art-back"></div><div className="art-page"><div className="art-photo"></div><span>THE ART OF</span><strong>Remembering</strong><i>every little moment</i></div><div className="art-swatch"><b/><b/><b/><b/></div></div></section>
           <div className="section-head"><div><span className="eyebrow-small">GET STARTED</span><h2>A simple way to begin</h2></div></div>
-          <div className="steps-grid"><div className="step-card"><span>01</span><Upload/><h3>Add your photographs</h3><p>Start with a favourite image. HueFrame samples its colors in your browser.</p></div><div className="step-card"><span>02</span><Palette/><h3>Explore your palette</h3><p>Try backgrounds and templates that complement the mood of your image.</p></div><div className="step-card"><span>03</span><Download/><h3>Export your design</h3><p>Fine-tune your spread and save a high-resolution PNG preview.</p></div></div>
+          <div className="steps-grid"><div className="step-card"><span>01</span><Upload/><h3>Add your photographs</h3><p>Start with a favourite image. Spreadly samples its colors in your browser.</p></div><div className="step-card"><span>02</span><Palette/><h3>Explore your palette</h3><p>Try backgrounds and templates that complement the mood of your image.</p></div><div className="step-card"><span>03</span><Download/><h3>Export your design</h3><p>Fine-tune your spread and save a high-resolution PNG preview.</p></div></div>
           <div className="section-head recent-head"><div><span className="eyebrow-small">PICK UP WHERE YOU LEFT OFF</span><h2>Recent projects</h2></div><button className="text-btn" onClick={() => setPage("projects")}>View all <ChevronRight size={15}/></button></div>
           {projects.length ? <div className="project-grid">{projects.slice(0,3).map(p=><ProjectCard key={p.id} project={p} onOpen={openProject}/>)}</div> : <div className="empty-strip"><div className="empty-icon"><FolderOpen size={20}/></div><div><strong>Your project shelf is ready</strong><p>Save a design from the studio and it will appear here.</p></div><button className="outline-btn" onClick={() => setPage("studio")}>Start designing</button></div>}
         </div>}
@@ -238,8 +238,8 @@ export default function App() {
 
         {page === "projects" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><FolderOpen size={14}/> YOUR WORK</div><h1>My <em>projects.</em></h1><p>Your saved album concepts, stored in this browser.</p></div>{projects.length ? <div className="project-grid project-grid-large">{projects.map(p=><ProjectCard key={p.id} project={p} onOpen={openProject} onDelete={()=>setProjects(old=>old.filter(x=>x.id!==p.id))}/>)}</div> : <div className="empty-state large-empty"><div className="empty-icon"><FolderOpen size={25}/></div><h2>No projects just yet</h2><p>When you save a design from the studio, it will be kept here on this device.</p><button className="primary-btn" onClick={()=>setPage("studio")}><Plus size={16}/> Create your first project</button></div>}</div>}
 
-        {page === "help" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><CircleHelp size={14}/> A LITTLE GUIDANCE</div><h1>Make the most of <em>HueFrame.</em></h1><p>A few simple tips to help you create a thoughtful album design.</p></div><div className="help-layout"><div className="help-feature"><Sparkles size={22}/><h2>Start with a photograph you love.</h2><p>HueFrame samples colors from the first image you upload. Try a well-lit photograph with a clear subject for a balanced palette.</p><button className="light-btn" onClick={()=>setPage("studio")}>Go to the studio <ArrowUpRight size={15}/></button></div><div className="faq-list">{[{q:"Where are my photographs stored?",a:"This prototype processes photographs in your browser. They are not sent to a HueFrame server. Your browser may keep temporary image previews while this tab is open."},{q:"How do I save a project?",a:"Open Album studio, give your design a title and choose Save project. Project settings are saved in this browser using local storage."},{q:"What does PNG export include?",a:"The current prototype exports a high-resolution 1800 × 1200 pixel background design with its title and optional frame. It is a preview export, not a print-ready multi-page album or layered PSD."},{q:"Can I use the templates as a starting point?",a:"Yes. Open Templates, choose a category and select Use template. Its colors and style will be applied in the studio, where you can continue adjusting the design."},{q:"Will my projects appear on another computer?",a:"Not yet. Projects are stored locally in this browser. Cloud accounts and cross-device sync can be added in a later version."}].map((item,i)=><details className="faq-item" key={i}><summary>{item.q}<ChevronRight size={16}/></summary><p>{item.a}</p></details>)}</div></div></div>}
-        <footer className="app-footer"><span>HUEFRAME © 2026</span><span>MADE FOR THE STORIES THAT MATTER</span><span>YOUR PHOTOS STAY ON YOUR DEVICE</span></footer>
+        {page === "help" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><CircleHelp size={14}/> A LITTLE GUIDANCE</div><h1>Make the most of <em>Spreadly.</em></h1><p>A few simple tips to help you create a thoughtful album design.</p></div><div className="help-layout"><div className="help-feature"><Sparkles size={22}/><h2>Start with a photograph you love.</h2><p>Spreadly samples colors from the first image you upload. Try a well-lit photograph with a clear subject for a balanced palette.</p><button className="light-btn" onClick={()=>setPage("studio")}>Go to the studio <ArrowUpRight size={15}/></button></div><div className="faq-list">{[{q:"Where are my photographs stored?",a:"This prototype processes photographs in your browser. They are not sent to a HueFrame server. Your browser may keep temporary image previews while this tab is open."},{q:"How do I save a project?",a:"Open Album studio, give your design a title and choose Save project. Project settings are saved in this browser using local storage."},{q:"What does PNG export include?",a:"The current prototype exports a high-resolution 1800 × 1200 pixel background design with its title and optional frame. It is a preview export, not a print-ready multi-page album or layered PSD."},{q:"Can I use the templates as a starting point?",a:"Yes. Open Templates, choose a category and select Use template. Its colors and style will be applied in the studio, where you can continue adjusting the design."},{q:"Will my projects appear on another computer?",a:"Not yet. Projects are stored locally in this browser. Cloud accounts and cross-device sync can be added in a later version."}].map((item,i)=><details className="faq-item" key={i}><summary>{item.q}<ChevronRight size={16}/></summary><p>{item.a}</p></details>)}</div></div></div>}
+        <footer className="app-footer"><span>SPREADLY © 2026</span><span>MADE FOR THE STORIES THAT MATTER</span><span>YOUR PHOTOS STAY ON YOUR DEVICE</span></footer>
       </main>
       {toast&&<div className="toast"><Check size={16}/>{toast}</div>}
     </div>
@@ -248,5 +248,5 @@ export default function App() {
 
 function ProjectCard({project,onOpen,onDelete}) {
   const colors = project.palette || ["#d7c1a9","#8d8177","#55515a"];
-  return <article className="project-card"><button className="project-art" onClick={()=>onOpen(project)} style={{background:"linear-gradient(135deg,"+colors[0]+","+colors[1]+" 55%,"+colors[2]+")"}}><span className="project-art-label">HUEFRAME / ALBUM</span><strong>{project.name}</strong><small>{project.photoNames?.length || 0} photos added</small></button><div className="project-card-bottom"><div><strong>{project.name}</strong><small>Edited {new Date(project.updated).toLocaleDateString()}</small></div><button className="icon-btn" onClick={()=>onOpen(project)} aria-label="Open project"><ArrowUpRight size={16}/></button>{onDelete&&<button className="icon-btn danger" onClick={onDelete} aria-label="Delete project"><Trash2 size={15}/></button>}</div></article>;
+  return <article className="project-card"><button className="project-art" onClick={()=>onOpen(project)} style={{background:"linear-gradient(135deg,"+colors[0]+","+colors[1]+" 55%,"+colors[2]+")"}}><span className="project-art-label">SPREADLY / ALBUM</span><strong>{project.name}</strong><small>{project.photoNames?.length || 0} photos added</small></button><div className="project-card-bottom"><div><strong>{project.name}</strong><small>Edited {new Date(project.updated).toLocaleDateString()}</small></div><button className="icon-btn" onClick={()=>onOpen(project)} aria-label="Open project"><ArrowUpRight size={16}/></button>{onDelete&&<button className="icon-btn danger" onClick={onDelete} aria-label="Delete project"><Trash2 size={15}/></button>}</div></article>;
 }
