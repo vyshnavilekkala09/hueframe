@@ -21,6 +21,7 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
  const [active,setActive]=useState(0);
  const [selectedSlot,setSelectedSlot]=useState(0);
  const [notice,setNotice]=useState("Drag a photo onto a frame. Drag inside a filled frame to reposition its crop.");
+ const [historyVersion,setHistoryVersion]=useState(0);
  const cropDrag=useRef(null);
  const history=useRef({past:[],future:[],last:JSON.stringify(readSavedPages()),applying:false});
  const page=pages[active]||pages[0];
@@ -30,6 +31,7 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
    const current=JSON.stringify(pages);
    if(history.current.applying){history.current.last=current;history.current.applying=false;}
    else if(current!==history.current.last){history.current.past.push(history.current.last);if(history.current.past.length>60)history.current.past.shift();history.current.future=[];history.current.last=current;}
+   setHistoryVersion(version=>version+1);
    try{localStorage.setItem(STORAGE_KEY,JSON.stringify({pages,activePage:active,updatedAt:new Date().toISOString()}))}
    catch{setNotice("Browser storage is full. Export your spread to keep a copy.")}
  },[pages,active]);
@@ -67,7 +69,7 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
  const activeBg=useMemo(()=>cssForPage(page),[page.background,page.backgroundDocument]);
  return <div className="page-content album-editor-page">
   <div className="page-heading editor-heading"><div><div className="eyebrow"><LayoutTemplate size={14}/> MULTI-PAGE ALBUM WORKSPACE</div><h1>Album <em>editor.</em></h1><p>Arrange photos, customize each frame and build a multi-page wedding spread.</p></div><button className="primary-btn" onClick={exportPng}><Download size={15}/> Export spread PNG</button></div>
-  <div className="editor-toolbar"><div className="editor-pages">{pages.map((p,i)=><button key={p.id} className={i===active?"active":""} onClick={()=>{setActive(i);setSelectedSlot(0)}}>{String(i+1).padStart(2,"0")} <span>{p.name}</span></button>)}</div><div className="editor-actions"><button className="icon-btn" onClick={undo} disabled={!history.current.past.length} title="Undo (Ctrl+Z)"><Undo2 size={15}/></button><button className="icon-btn" onClick={redo} disabled={!history.current.future.length} title="Redo (Ctrl+Shift+Z)"><Redo2 size={15}/></button><button className="outline-btn" onClick={addPage}><Plus size={14}/> Add page</button><button className="outline-btn" onClick={duplicate}><Copy size={14}/> Duplicate</button><button className="icon-btn danger" disabled={pages.length===1} onClick={remove} title="Delete page"><Trash2 size={15}/></button></div></div>
+  <div className="editor-toolbar"><div className="editor-pages">{pages.map((p,i)=><button key={p.id} className={i===active?"active":""} onClick={()=>{setActive(i);setSelectedSlot(0)}}>{String(i+1).padStart(2,"0")} <span>{p.name}</span></button>)}</div><div className="editor-actions"><button className="icon-btn" onClick={undo} disabled={!history.current.past.length || historyVersion<0} title="Undo (Ctrl+Z)"><Undo2 size={15}/></button><button className="icon-btn" onClick={redo} disabled={!history.current.future.length || historyVersion<0} title="Redo (Ctrl+Shift+Z)"><Redo2 size={15}/></button><button className="outline-btn" onClick={addPage}><Plus size={14}/> Add page</button><button className="outline-btn" onClick={duplicate}><Copy size={14}/> Duplicate</button><button className="icon-btn danger" disabled={pages.length===1} onClick={remove} title="Delete page"><Trash2 size={15}/></button></div></div>
   <div className="album-editor-grid">
    <aside className="editor-controls">
     <section className="editor-control-card"><h3><LayoutTemplate size={15}/> Composition</h3><div className="layout-picker">{layouts.map(l=><button key={l.id} className={page.layout===l.id?"active":""} onClick={()=>{patch({layout:l.id,photoIds:[]});setSelectedSlot(0)}}><span className={"layout-thumb "+l.id}>{l.slots.map((s,i)=><i key={i} style={{left:s.x+"%",top:s.y+"%",width:s.w+"%",height:s.h+"%"}}/>)}</span><small>{l.name}</small></button>)}</div></section>
