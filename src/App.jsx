@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getServerPalette } from "./lib/api.js";
+import AlbumEditor from "./components/AlbumEditor.jsx";
 import { BACKGROUND_CATEGORIES, BACKGROUND_PRESETS, createBackgroundDocument, backgroundCss } from "./lib/designDocument.js";
 import { BookOpen, LayoutDashboard, Images, Palette, FolderOpen, CircleHelp, Settings, Plus, Upload, Download, Sparkles, Search, ChevronRight, ChevronLeft, Check, X, Trash2, Copy, Image as ImageIcon, SlidersHorizontal, RotateCcw, Heart, Menu, ArrowUpRight, WandSparkles, Monitor, Layers, Eye, Save } from "lucide-react";
 
@@ -15,6 +16,7 @@ const starterTemplates = [
 const navItems = [
   { id: "home", label: "Overview", icon: LayoutDashboard },
   { id: "studio", label: "Album studio", icon: Palette },
+  { id: "editor", label: "Multi-page editor", icon: Layers },
   { id: "templates", label: "Album Templates", icon: Images },
   { id: "backgroundLibrary", label: "Background Library", icon: ImageIcon },
   { id: "backgroundBuilder", label: "Background Builder", icon: Palette },
@@ -285,6 +287,8 @@ export default function App() {
             <section className="canvas-panel"><div className="canvas-top"><div><span className="eyebrow-small">LIVE PREVIEW</span><strong>Album cover / front page</strong></div><span className="canvas-size"><Monitor size={14}/> 1800 × 1200</span></div><div className="preview-stage"><div className="album-canvas" style={{background:activeBackground ? backgroundCss(activeBackground) : background,filter:"brightness("+brightness+"%)"}}>{photos[0]&&<img className="canvas-photo" src={photos[0].url} style={{filter:"blur("+softness+"px) brightness(.72)"}}/>}<div className="canvas-shade"/>{showFrame&&<div className="canvas-frame"><span>✧</span><span>✧</span></div>}<div className="canvas-title"><small>A COLLECTION OF BEAUTIFUL MOMENTS</small><h2>{projectName || "Our story"}</h2><i>{chosenTemplate.name}</i></div><span className="canvas-page">01 — 02</span></div></div><div className="canvas-footer"><span><span className="live-dot"/> Preview updates as you design</span><span>{chosenTemplate.category} · {chosenTemplate.mood}</span></div><div className="project-name-field"><label htmlFor="project-name">Album title</label><input id="project-name" value={projectName} onChange={e=>setProjectName(e.target.value)} placeholder="Give your album a name"/></div><div className="applied-template"><div className="template-thumb" style={{background:"linear-gradient(135deg,"+chosenTemplate.colors[0]+","+chosenTemplate.colors[1]+","+chosenTemplate.colors[2]+")"}}/><div><small>SELECTED TEMPLATE</small><strong>{chosenTemplate.name}</strong><span>{chosenTemplate.description}</span></div><button className="text-btn" onClick={()=>setPage("templates")}>Change <ChevronRight size={14}/></button></div></section>
           </div>
         </div>}
+
+        {page === "editor" && <AlbumEditor photos={photos} onAddPhotos={addFiles} savedBackgrounds={savedBackgrounds}/>}
 
         {page === "templates" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><Layers size={14}/> COMPLETE ALBUM COMPOSITIONS</div><h1>Album <em>Templates.</em></h1><p>Complete starting layouts with photo areas, frames, typography and decorative layers. Backgrounds can be replaced separately.</p></div><div className="template-toolbar"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search templates"/></div><div className="filter-pills">{["All","Wedding","Engagement","Portrait","Family"].map(f=><button key={f} className={templateFilter===f?"active":""} onClick={()=>setTemplateFilter(f)}>{f}</button>)}</div></div><div className="template-grid">{filteredTemplates.map(t=><div className="template-card" key={t.id}><div className="template-art" style={{background:"linear-gradient(135deg,"+t.colors[0]+","+t.colors[1]+" 55%,"+t.colors[2]+")"}}><div className="template-art-frame"><small>{t.category.toUpperCase()} COLLECTION</small><strong>{t.name}</strong><i>beautifully remembered</i></div><span className="mood-tag">{t.mood}</span></div><div className="template-info"><div><strong>{t.name}</strong><small>{t.description}</small></div><button onClick={()=>applyTemplate(t)}>Use template <ChevronRight size={14}/></button></div></div>)}</div>{filteredTemplates.length===0&&<div className="empty-state">No templates match that search. Try another word.</div>}</div>}
 
