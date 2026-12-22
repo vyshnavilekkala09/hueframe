@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { getServerPalette } from "./lib/api.js";
 import { BookOpen, LayoutDashboard, Images, Palette, FolderOpen, CircleHelp, Settings, Plus, Upload, Download, Sparkles, Search, ChevronRight, ChevronLeft, Check, X, Trash2, Copy, Image as ImageIcon, SlidersHorizontal, RotateCcw, Heart, Menu, ArrowUpRight, WandSparkles, Monitor, Layers, Eye, Save } from "lucide-react";
 
 const starterTemplates = [
@@ -72,9 +73,18 @@ export default function App() {
     if (!files.length) return;
     const next = files.map(file => ({ id: makeId(), name: file.name, url: URL.createObjectURL(file), file }));
     setPhotos(old => [...old, ...next]);
-    const img = new Image();
-    img.onload = () => setPalette(extractPalette(img));
-    img.src = next[0].url;
+    getServerPalette(next[0].file).then(colors => {
+      if (colors?.length) setPalette(colors);
+      else {
+        const img = new Image();
+        img.onload = () => setPalette(extractPalette(img));
+        img.src = next[0].url;
+      }
+    }).catch(() => {
+      const img = new Image();
+      img.onload = () => setPalette(extractPalette(img));
+      img.src = next[0].url;
+    });
     setToast(files.length + " photo" + (files.length > 1 ? "s" : "") + " added to your workspace");
   }
 
@@ -238,7 +248,7 @@ export default function App() {
 
         {page === "projects" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><FolderOpen size={14}/> YOUR WORK</div><h1>My <em>projects.</em></h1><p>Your saved album concepts, stored in this browser.</p></div>{projects.length ? <div className="project-grid project-grid-large">{projects.map(p=><ProjectCard key={p.id} project={p} onOpen={openProject} onDelete={()=>setProjects(old=>old.filter(x=>x.id!==p.id))}/>)}</div> : <div className="empty-state large-empty"><div className="empty-icon"><FolderOpen size={25}/></div><h2>No projects just yet</h2><p>When you save a design from the studio, it will be kept here on this device.</p><button className="primary-btn" onClick={()=>setPage("studio")}><Plus size={16}/> Create your first project</button></div>}</div>}
 
-        {page === "help" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><CircleHelp size={14}/> A LITTLE GUIDANCE</div><h1>Make the most of <em>Spreadly.</em></h1><p>A few simple tips to help you create a thoughtful album design.</p></div><div className="help-layout"><div className="help-feature"><Sparkles size={22}/><h2>Start with a photograph you love.</h2><p>Spreadly samples colors from the first image you upload. Try a well-lit photograph with a clear subject for a balanced palette.</p><button className="light-btn" onClick={()=>setPage("studio")}>Go to the studio <ArrowUpRight size={15}/></button></div><div className="faq-list">{[{q:"Where are my photographs stored?",a:"This prototype processes photographs in your browser. They are not sent to a HueFrame server. Your browser may keep temporary image previews while this tab is open."},{q:"How do I save a project?",a:"Open Album studio, give your design a title and choose Save project. Project settings are saved in this browser using local storage."},{q:"What does PNG export include?",a:"The current prototype exports a high-resolution 1800 × 1200 pixel background design with its title and optional frame. It is a preview export, not a print-ready multi-page album or layered PSD."},{q:"Can I use the templates as a starting point?",a:"Yes. Open Templates, choose a category and select Use template. Its colors and style will be applied in the studio, where you can continue adjusting the design."},{q:"Will my projects appear on another computer?",a:"Not yet. Projects are stored locally in this browser. Cloud accounts and cross-device sync can be added in a later version."}].map((item,i)=><details className="faq-item" key={i}><summary>{item.q}<ChevronRight size={16}/></summary><p>{item.a}</p></details>)}</div></div></div>}
+        {page === "help" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><CircleHelp size={14}/> A LITTLE GUIDANCE</div><h1>Make the most of <em>Spreadly.</em></h1><p>A few simple tips to help you create a thoughtful album design.</p></div><div className="help-layout"><div className="help-feature"><Sparkles size={22}/><h2>Start with a photograph you love.</h2><p>Spreadly samples colors from the first image you upload. Try a well-lit photograph with a clear subject for a balanced palette.</p><button className="light-btn" onClick={()=>setPage("studio")}>Go to the studio <ArrowUpRight size={15}/></button></div><div className="faq-list">{[{q:"Where are my photographs stored?",a:"This prototype processes photographs in your browser. They are not sent to a Spreadly API server. Your browser may keep temporary image previews while this tab is open."},{q:"How do I save a project?",a:"Open Album studio, give your design a title and choose Save project. Project settings are saved in this browser using local storage."},{q:"What does PNG export include?",a:"The current prototype exports a high-resolution 1800 × 1200 pixel background design with its title and optional frame. It is a preview export, not a print-ready multi-page album or layered PSD."},{q:"Can I use the templates as a starting point?",a:"Yes. Open Templates, choose a category and select Use template. Its colors and style will be applied in the studio, where you can continue adjusting the design."},{q:"Will my projects appear on another computer?",a:"Not yet. Projects are stored locally in this browser. Cloud accounts and cross-device sync can be added in a later version."}].map((item,i)=><details className="faq-item" key={i}><summary>{item.q}<ChevronRight size={16}/></summary><p>{item.a}</p></details>)}</div></div></div>}
         <footer className="app-footer"><span>SPREADLY © 2026</span><span>MADE FOR THE STORIES THAT MATTER</span><span>YOUR PHOTOS STAY ON YOUR DEVICE</span></footer>
       </main>
       {toast&&<div className="toast"><Check size={16}/>{toast}</div>}
