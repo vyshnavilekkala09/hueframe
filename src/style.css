@@ -110,4 +110,4 @@
 @media(max-width:1000px){.album-editor-grid{grid-template-columns:1fr}.editor-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.editor-canvas-panel{grid-row:1}}
 @media(max-width:620px){.editor-heading{align-items:flex-start;flex-direction:column}.editor-controls{grid-template-columns:1fr}.spread-stage{padding:12px}.spread-canvas{min-width:460px}}
 
-.spread-title.top{top:7%;bottom:auto}.spread-title.center{top:50%;bottom:auto;transform:translateY(-50%)}.spread-title.bottom{bottom:5%;top:auto}
+.spread-title.v-top{top:7%;bottom:auto}.spread-title.v-center{top:50%;bottom:auto;transform:translateY(-50%)}.spread-title.v-bottom{bottom:5%;top:auto}
