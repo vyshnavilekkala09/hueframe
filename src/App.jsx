@@ -72,7 +72,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    loadPhotos().then(restored => { if (active) setPhotos(restored); }).catch(error => { if (active) setToast(error.message || "Could not restore saved photos."); });
+    loadPhotos().then(restored => { if (active) setPhotos(current => { const byId = new Map(restored.map(photo => [photo.id, photo])); current.forEach(photo => byId.set(photo.id, photo)); return [...byId.values()]; }); }).catch(error => { if (active) setToast(error.message || "Could not restore saved photos."); });
     return () => { active = false; };
   }, []);
   useEffect(() => { localStorage.setItem("spreadly-projects", JSON.stringify(projects)); }, [projects]);
@@ -167,15 +167,20 @@ export default function App() {
     setToast("Project settings saved on this device");
   }
 
-  function openProject(project) {
+  async function openProject(project) {
     setProjectName(project.name);
     setActiveTemplate(project.template || "ivory");
     setPalette(project.palette || palette);
     setBackgroundStyle(project.backgroundStyle || "gradient");
     setActiveBackground(project.backgroundDocument || null);
     if (Array.isArray(project.photoIds)) {
-      const wanted = new Set(project.photoIds);
-      setPhotos(old => old.filter(photo => wanted.has(photo.id)));
+      try {
+        const stored = await loadPhotos();
+        const wanted = new Set(project.photoIds);
+        setPhotos(stored.filter(photo => wanted.has(photo.id)));
+      } catch (error) {
+        setToast(error.message || "Could not load this project’s photos.");
+      }
     }
     setPage("studio");
   }
