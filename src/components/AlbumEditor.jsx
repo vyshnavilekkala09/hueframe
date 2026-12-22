@@ -33,7 +33,7 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
  const applyAll=()=>setPages(old=>old.map(p=>({...p,background:page.background,backgroundDocument:page.backgroundDocument})));
  const autoFill=()=>patch({photoIds:layout.slots.map((_,i)=>photos[i]?.id||page.photoIds[i]||"")});
  const exportPng=async()=>{
-   const canvas=document.createElement("canvas");canvas.width=3600;canvas.height=1200;const ctx=canvas.getContext("2d");
+   const canvas=document.createElement("canvas");canvas.width=10800;canvas.height=3600;const ctx=canvas.getContext("2d");ctx.scale(3,3);
    const colors=page.backgroundDocument?.background?.colors;
    if(colors?.length>1){const grad=ctx.createLinearGradient(0,0,3600,1200);colors.forEach((c,i)=>grad.addColorStop(i/Math.max(1,colors.length-1),c));ctx.fillStyle=page.backgroundDocument.background.type==="solid"?colors[0]:grad}
    else ctx.fillStyle=page.background;
@@ -46,7 +46,7 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
    }
    ctx.fillStyle=page.background==="#f4eee5"?"#725f50":"#fff";ctx.textAlign=page.titleAlign;ctx.font="italic "+(page.titleSize*2)+"px Georgia";const tx=page.titleAlign==="left"?250:page.titleAlign==="right"?3350:1800,ty=page.titlePosition==="top"?220:page.titlePosition==="center"?620:1080;ctx.fillText(page.title,tx,ty);ctx.font="44px Georgia";ctx.fillText(page.subtitle,tx,ty+58);
    canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="spreadly-"+page.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-   setNotice("Exported spread at 3600 × 1200 pixels. Background and ornament layers are included.");
+   setNotice("Exported spread at 10800 × 3600 pixels (12 × 36 in at 300 pixels per inch).");
  };
  const activeBg=useMemo(()=>cssForPage(page),[page.background,page.backgroundDocument]);
  return <div className="page-content album-editor-page">
