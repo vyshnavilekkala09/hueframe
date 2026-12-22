@@ -154,10 +154,81 @@ export default function App() {
           <div className="studio-heading"><div><div className="eyebrow"><WandSparkles size={14}/> ALBUM DESIGN STUDIO</div><h1>Shape your <em>next story.</em></h1><p>Build a palette-led background and preview your album cover.</p></div><div className="studio-actions"><button className="outline-btn" onClick={saveProject}><Save size={15}/> Save project</button><button className="primary-btn" onClick={exportPage}><Download size={15}/> Export PNG</button></div></div>
           <div className="studio-grid">
             <section className="tool-panel">
-              <div className="tool-section"><div className="tool-title"><span>01</span><div><strong>Your photographs</strong><small>Upload one or more images</small></div></div><button className="dropzone" onClick={() => inputRef.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addFiles(e.dataTransfer.files);}}><Upload size={20}/><b>Drop photos here or browse</b><small>JPG, PNG or WEBP</small></button><input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={e=>addFiles(e.target.files)}/>{photos.length>0 && <div className="photo-list">{photos.map(p=><div className="photo-chip" key={p.id}><img src={p.url}/><span title={p.name}>{p.name}</span><button onClick={()=>removePhoto(p.id)} aria-label="Remove photo"><X size={13}/></button></div>)}</div>}</div>
-              <div className="tool-section"><div className="tool-title"><span>02</span><div><strong>Color palette</strong><small>Extracted from your first photo</small></div></div><div className="palette-row">{palette.map((c,i)=><button key={c+i} style={{background:c}} title={c} onClick={()=>{navigator.clipboard?.writeText(c);setToast(c+" copied");}}/></div><div className="palette-codes">{palette.slice(0,5).map((c,i)=><span key={i}>{c}</span>)}</div></div>
-              <div className="tool-section"><div className="tool-title"><span>03</span><div><strong>Background style</strong><small>Choose a treatment</small></div></div><div className="style-options">{[{id:"gradient",label:"Soft gradient"},{id:"blur",label:"Dreamy blend"},{id:"editorial",label:"Editorial"},{id:"midnight",label:"Midnight"},{id:"solid",label:"Solid color"}].map(s=><button key={s.id} className={backgroundStyle===s.id?"style-choice active":"style-choice"} onClick={()=>setBackgroundStyle(s.id)}><span className={"style-dot " + s.id}/>{s.label}{backgroundStyle===s.id&&<Check size={14}/>}</button>)}</div></div>
-              <div className="tool-section"><div className="tool-title"><span>04</span><div><strong>Fine-tune</strong><small>Adjust the atmosphere</small></div></div><label className="range-label">Brightness <output>{brightness}%</output></label><input className="range" type="range" min="70" max="125" value={brightness} onChange={e=>setBrightness(Number(e.target.value))}/><label className="range-label">Photo softness <output>{softness}px</output></label><input className="range" type="range" min="0" max="40" value={softness} onChange={e=>setSoftness(Number(e.target.value))}/><label className="check-label"><input type="checkbox" checked={showFrame} onChange={e=>setShowFrame(e.target.checked)}/> Add delicate frame details</label></div>
+              <div className="tool-section">
+                <div className="tool-title">
+                  <span>01</span>
+                  <div><strong>Your photographs</strong><small>Upload one or more images</small></div>
+                </div>
+                <button className="dropzone" onClick={() => inputRef.current?.click()} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
+                  <Upload size={20} />
+                  <b>Drop photos here or browse</b>
+                  <small>JPG, PNG or WEBP</small>
+                </button>
+                <input ref={inputRef} type="file" accept="image/*" multiple hidden onChange={e => addFiles(e.target.files)} />
+                {photos.length > 0 && (
+                  <div className="photo-list">
+                    {photos.map(p => (
+                      <div className="photo-chip" key={p.id}>
+                        <img src={p.url} alt={p.name} />
+                        <span title={p.name}>{p.name}</span>
+                        <button onClick={() => removePhoto(p.id)} aria-label="Remove photo"><X size={13} /></button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="tool-section">
+                <div className="tool-title">
+                  <span>02</span>
+                  <div><strong>Color palette</strong><small>Extracted from your first photo</small></div>
+                </div>
+                <div className="palette-row">
+                  {palette.map((c, i) => (
+                    <button key={c + i} style={{ background: c }} title={c} onClick={() => { navigator.clipboard?.writeText(c); setToast(c + " copied"); }} />
+                  ))}
+                </div>
+                <div className="palette-codes">
+                  {palette.slice(0, 5).map((c, i) => <span key={i}>{c}</span>)}
+                </div>
+              </div>
+
+              <div className="tool-section">
+                <div className="tool-title">
+                  <span>03</span>
+                  <div><strong>Background style</strong><small>Choose a treatment</small></div>
+                </div>
+                <div className="style-options">
+                  {[
+                    { id: "gradient", label: "Soft gradient" },
+                    { id: "blur", label: "Dreamy blend" },
+                    { id: "editorial", label: "Editorial" },
+                    { id: "midnight", label: "Midnight" },
+                    { id: "solid", label: "Solid color" }
+                  ].map(s => (
+                    <button key={s.id} className={backgroundStyle === s.id ? "style-choice active" : "style-choice"} onClick={() => setBackgroundStyle(s.id)}>
+                      <span className={"style-dot " + s.id} />
+                      {s.label}
+                      {backgroundStyle === s.id && <Check size={14} />}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="tool-section">
+                <div className="tool-title">
+                  <span>04</span>
+                  <div><strong>Fine-tune</strong><small>Adjust the atmosphere</small></div>
+                </div>
+                <label className="range-label">Brightness <output>{brightness}%</output></label>
+                <input className="range" type="range" min="70" max="125" value={brightness} onChange={e => setBrightness(Number(e.target.value)} />
+                <label className="range-label">Photo softness <output>{softness}px</output></label>
+                <input className="range" type="range" min="0" max="40" value={softness} onChange={e => setSoftness(Number(e.target.value)} />
+                <label className="check-label">
+                  <input type="checkbox" checked={showFrame} onChange={e => setShowFrame(e.target.checked)} />
+                  Add delicate frame details
+                </label>
+              </div>
             </section>
             <section className="canvas-panel"><div className="canvas-top"><div><span className="eyebrow-small">LIVE PREVIEW</span><strong>Album cover / front page</strong></div><span className="canvas-size"><Monitor size={14}/> 1800 × 1200</span></div><div className="preview-stage"><div className="album-canvas" style={{background,filter:"brightness("+brightness+"%)"}}>{photos[0]&&<img className="canvas-photo" src={photos[0].url} style={{filter:"blur("+softness+"px) brightness(.72)"}}/>}<div className="canvas-shade"/>{showFrame&&<div className="canvas-frame"><span>✧</span><span>✧</span></div>}<div className="canvas-title"><small>A COLLECTION OF BEAUTIFUL MOMENTS</small><h2>{projectName || "Our story"}</h2><i>{chosenTemplate.name}</i></div><span className="canvas-page">01 — 02</span></div></div><div className="canvas-footer"><span><span className="live-dot"/> Preview updates as you design</span><span>{chosenTemplate.category} · {chosenTemplate.mood}</span></div><div className="project-name-field"><label htmlFor="project-name">Album title</label><input id="project-name" value={projectName} onChange={e=>setProjectName(e.target.value)} placeholder="Give your album a name"/></div><div className="applied-template"><div className="template-thumb" style={{background:"linear-gradient(135deg,"+chosenTemplate.colors[0]+","+chosenTemplate.colors[1]+","+chosenTemplate.colors[2]+")"}}/><div><small>SELECTED TEMPLATE</small><strong>{chosenTemplate.name}</strong><span>{chosenTemplate.description}</span></div><button className="text-btn" onClick={()=>setPage("templates")}>Change <ChevronRight size={14}/></button></div></section>
           </div>
