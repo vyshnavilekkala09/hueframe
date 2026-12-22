@@ -23,7 +23,8 @@ export default function AlbumEditor({photos=[],onAddPhotos=()=>{},savedBackgroun
  const addPage=()=>{setPages(old=>[...old,initialPage(old.length+1)]);setActive(pages.length);setSelectedSlot(0);};
  const duplicate=()=>{setPages(old=>[...old.slice(0,active+1),{...page,id:"page-"+Date.now(),name:"Page "+(old.length+1),photoIds:[...page.photoIds]},...old.slice(active+1)]);setActive(active+1);};
  const remove=()=>{if(pages.length===1)return;setPages(old=>old.filter((_,i)=>i!==active));setActive(Math.max(0,active-1));};
- const applyAll=()=>setPages(old=>old.map(p=>({...p,background:page.background})));\n const autoFill=()=>patch({photoIds:layout.slots.map((_,i)=>photos[i]?.id||page.photoIds[i]||"")});
+ const applyAll=()=>setPages(old=>old.map(p=>({...p,background:page.background})));
+ const autoFill=()=>patch({photoIds:layout.slots.map((_,i)=>photos[i]?.id||page.photoIds[i]||"")});
  const exportPng=async()=>{
    const canvas=document.createElement("canvas");canvas.width=3600;canvas.height=1200;const ctx=canvas.getContext("2d");
    ctx.fillStyle=page.background;ctx.fillRect(0,0,3600,1200);
