@@ -201,6 +201,7 @@ export default function App() {
           <div className="studio-heading"><div><div className="eyebrow"><WandSparkles size={14}/> ALBUM DESIGN STUDIO</div><h1>Shape your <em>next story.</em></h1><p>Build a palette-led background and preview your album cover.</p></div><div className="studio-actions"><button className="outline-btn" onClick={saveProject}><Save size={15}/> Save project</button><button className="primary-btn" onClick={exportPage}><Download size={15}/> Export PNG</button></div></div>
           <div className="studio-grid">
             <section className="tool-panel">
+              <div className="face-policy"><strong>Face preservation is ON</strong><span>Original facial identity is protected. No automatic facial retouching, beautification or reshaping is applied.</span></div>
               <div className="tool-section">
                 <div className="tool-title">
                   <span>01</span>
