@@ -52,7 +52,19 @@ API documentation is available at http://127.0.0.1:8000/docs.
 - Keep image-processing functions modular and expose health-checked API endpoints.
 - Do not train on user photographs without explicit permission.
 - Prefer deterministic, testable image processing and clearly label unavailable model-backed capabilities.
-\n## Face preservation policy\n\n- Default behavior is **Preserve original faces**.\n- No generative AI face editing, facial reconstruction, facial reshaping, beauty filters, automatic complexion changes, or automatic facial enhancement is implemented or permitted.\n- Current Pillow adjustments are conventional whole-image brightness/contrast/color/sharpness operations. They are not face-aware and are never applied automatically on upload.\n- Future manual blemish/healing and smoothing tools must be opt-in, intensity-controlled, non-destructive adjustment layers with before/after, undo and redo. Background removal/replacement must keep the original person/face pixels unchanged.\n- Customer photographs must not be used for model training without explicit permission.\n\n## Background document architecture\n\nThe frontend uses the shared `spreadly.design` versioned document shape in `src/lib/designDocument.js`. Background documents store editable background properties, separate decorative layer metadata, category, and face-preservation metadata. The Background Library, Builder and My Backgrounds are separate workspaces. Saved backgrounds are currently stored in browser local storage. The initial library presets are replaceable sample assets, not a complete production asset catalog.\n
+
+## Face preservation policy
+
+- Default behavior is **Preserve original faces**.
+- No generative AI face editing, facial reconstruction, facial reshaping, beauty filters, automatic complexion changes, or automatic facial enhancement is implemented or permitted.
+- Current Pillow adjustments are conventional whole-image brightness/contrast/color/sharpness operations. They are not face-aware and are never applied automatically on upload.
+- Future manual blemish/healing and smoothing tools must be opt-in, intensity-controlled, non-destructive adjustment layers with before/after, undo and redo. Background removal/replacement must keep the original person/face pixels unchanged.
+- Customer photographs must not be used for model training without explicit permission.
+
+## Background document architecture
+
+The frontend uses the shared `spreadly.design` versioned document shape in `src/lib/designDocument.js`. Background documents store editable background properties, separate decorative layer metadata, category, and face-preservation metadata. The Background Library, Builder and My Backgrounds are separate workspaces. Saved backgrounds are currently stored in browser local storage. The initial library presets are replaceable sample assets, not a complete production asset catalog.
+
 
 ## Multi-page album editor
 
