@@ -53,7 +53,8 @@ export function backgroundCss(document) {
   const bg = document?.background || {};
   const colors = bg.colors?.length ? bg.colors : ["#4a101c", "#d5ad68"];
   if (bg.imageDataUrl) return "linear-gradient(135deg, " + colors[0] + "66, " + colors[1] + "66), url(" + bg.imageDataUrl + ") center/cover";
-  if (bg.type === "solid") return colors[0];
-  if (bg.type === "radial") return "radial-gradient(circle at 25% 20%, " + colors[0] + ", " + colors[1] + " 60%, " + colors[2] + ")";
-  return "linear-gradient(" + (bg.direction ?? 135) + "deg, " + colors.join(", ") + ")";
+  let base = bg.type === "solid" ? colors[0] : bg.type === "radial" ? "radial-gradient(circle at 25% 20%, " + colors[0] + ", " + colors[1] + " 60%, " + colors[2] + ")" : "linear-gradient(" + (bg.direction ?? 135) + "deg, " + colors.join(", ") + ")";
+  if (bg.texture === "paper") return "repeating-linear-gradient(0deg, #ffffff08 0px, #ffffff08 1px, transparent 1px, transparent 4px), " + base;
+  if (bg.texture === "silk") return "repeating-linear-gradient(115deg, #ffffff12 0px, transparent 3px, #00000008 6px, transparent 10px), " + base;
+  return base;
 }
