@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getServerPalette } from "./lib/api.js";
+import { BACKGROUND_CATEGORIES, BACKGROUND_PRESETS, createBackgroundDocument, backgroundCss } from "./lib/designDocument.js";
 import { BookOpen, LayoutDashboard, Images, Palette, FolderOpen, CircleHelp, Settings, Plus, Upload, Download, Sparkles, Search, ChevronRight, ChevronLeft, Check, X, Trash2, Copy, Image as ImageIcon, SlidersHorizontal, RotateCcw, Heart, Menu, ArrowUpRight, WandSparkles, Monitor, Layers, Eye, Save } from "lucide-react";
 
 const starterTemplates = [
@@ -14,7 +15,10 @@ const starterTemplates = [
 const navItems = [
   { id: "home", label: "Overview", icon: LayoutDashboard },
   { id: "studio", label: "Album studio", icon: Palette },
-  { id: "templates", label: "Templates", icon: Images },
+  { id: "templates", label: "Album Templates", icon: Images },
+  { id: "backgroundLibrary", label: "Background Library", icon: ImageIcon },
+  { id: "backgroundBuilder", label: "Background Builder", icon: Palette },
+  { id: "myBackgrounds", label: "My Backgrounds", icon: FolderOpen },
   { id: "projects", label: "My projects", icon: FolderOpen },
   { id: "help", label: "Help & tips", icon: CircleHelp }
 ];
@@ -53,9 +57,17 @@ export default function App() {
   const [templateFilter, setTemplateFilter] = useState("All");
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState("");
+  const [backgroundCategory, setBackgroundCategory] = useState("All");
+  const [backgroundSearch, setBackgroundSearch] = useState("");
+  const [builderDoc, setBuilderDoc] = useState(() => createBackgroundDocument());
+  const [savedBackgrounds, setSavedBackgrounds] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("spreadly-backgrounds") || "[]"); } catch { return []; }
+  });
+  const [backgroundImageInput, setBackgroundImageInput] = useState(null);
   const inputRef = useRef(null);
 
   useEffect(() => { localStorage.setItem("spreadly-projects", JSON.stringify(projects)); }, [projects]);
+  useEffect(() => { localStorage.setItem("spreadly-backgrounds", JSON.stringify(savedBackgrounds)); }, [savedBackgrounds]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(""), 2600); return () => clearTimeout(timer); }, [toast]);
 
   const chosenTemplate = starterTemplates.find(t => t.id === activeTemplate) || starterTemplates[0];
@@ -86,6 +98,30 @@ export default function App() {
       img.src = next[0].url;
     });
     setToast(files.length + " photo" + (files.length > 1 ? "s" : "") + " added to your workspace");
+  }
+
+  function applyBackground(backgroundDoc) {
+    const colors = backgroundDoc.background?.colors || palette;
+    setPalette(colors.concat(colors).slice(0, 5));
+    setBackgroundStyle(backgroundDoc.background?.type === "solid" ? "solid" : backgroundDoc.background?.type === "midnight" ? "midnight" : "editorial");
+    setPage("studio");
+    setToast(backgroundDoc.name + " applied to the current album design");
+  }
+
+  function openBackgroundBuilder(backgroundDoc) {
+    setBuilderDoc(JSON.parse(JSON.stringify(backgroundDoc)));
+    setPage("backgroundBuilder");
+  }
+
+  function saveBackground() {
+    const saved = { ...builderDoc, id: makeId(), name: builderDoc.name?.trim() || "Untitled background", updatedAt: new Date().toISOString() };
+    setSavedBackgrounds(old => [saved, ...old]);
+    setToast("Background saved independently");
+    setPage("myBackgrounds");
+  }
+
+  function updateBuilder(patch) {
+    setBuilderDoc(old => ({ ...old, ...patch, background: { ...old.background, ...(patch.background || {}) } }));
   }
 
   function applyTemplate(template) {
@@ -153,6 +189,7 @@ export default function App() {
 
         {page === "home" && <div className="page-content">
           <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR CREATIVE WORKSPACE</div><h1>Make room for <em>beautiful stories.</em></h1><p>Build thoughtful album backgrounds inspired by the colors in your photographs.</p></div><button className="primary-btn" onClick={() => setPage("studio")}><Plus size={17}/> Create new album</button></section>
+          <section className="dashboard-tools"><button onClick={() => setPage("templates")}><Images/><span><strong>Album Templates</strong><small>Complete editable album compositions</small></span><ChevronRight/></button><button onClick={() => setPage("backgroundLibrary")}><ImageIcon/><span><strong>Background Library</strong><small>Browse individual ready-made backgrounds</small></span><ChevronRight/></button><button onClick={() => { setBuilderDoc(createBackgroundDocument()); setPage("backgroundBuilder"); }}><Palette/><span><strong>Background Builder</strong><small>Create and save your own designs</small></span><ChevronRight/></button></section>
           <section className="hero-card"><div className="hero-copy"><span className="hero-kicker">INTRODUCING YOUR ALBUM STUDIO</span><h2>From a single photo<br/>to a whole moodboard.</h2><p>Find a palette, choose a style and shape a visual story that feels uniquely yours.</p><button className="light-btn" onClick={() => setPage("studio")}>Open album studio <ArrowUpRight size={15}/></button></div><div className="hero-art"><div className="art-back"></div><div className="art-page"><div className="art-photo"></div><span>THE ART OF</span><strong>Remembering</strong><i>every little moment</i></div><div className="art-swatch"><b/><b/><b/><b/></div></div></section>
           <div className="section-head"><div><span className="eyebrow-small">GET STARTED</span><h2>A simple way to begin</h2></div></div>
           <div className="steps-grid"><div className="step-card"><span>01</span><Upload/><h3>Add your photographs</h3><p>Start with a favourite image. Spreadly samples its colors in your browser.</p></div><div className="step-card"><span>02</span><Palette/><h3>Explore your palette</h3><p>Try backgrounds and templates that complement the mood of your image.</p></div><div className="step-card"><span>03</span><Download/><h3>Export your design</h3><p>Fine-tune your spread and save a high-resolution PNG preview.</p></div></div>
@@ -244,7 +281,29 @@ export default function App() {
           </div>
         </div>}
 
-        {page === "templates" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><Layers size={14}/> THE TEMPLATE LIBRARY</div><h1>Find your <em>starting point.</em></h1><p>Choose a mood and make it your own in the studio.</p></div><div className="template-toolbar"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search templates"/></div><div className="filter-pills">{["All","Wedding","Engagement","Portrait","Family"].map(f=><button key={f} className={templateFilter===f?"active":""} onClick={()=>setTemplateFilter(f)}>{f}</button>)}</div></div><div className="template-grid">{filteredTemplates.map(t=><div className="template-card" key={t.id}><div className="template-art" style={{background:"linear-gradient(135deg,"+t.colors[0]+","+t.colors[1]+" 55%,"+t.colors[2]+")"}}><div className="template-art-frame"><small>{t.category.toUpperCase()} COLLECTION</small><strong>{t.name}</strong><i>beautifully remembered</i></div><span className="mood-tag">{t.mood}</span></div><div className="template-info"><div><strong>{t.name}</strong><small>{t.description}</small></div><button onClick={()=>applyTemplate(t)}>Use template <ChevronRight size={14}/></button></div></div>)}</div>{filteredTemplates.length===0&&<div className="empty-state">No templates match that search. Try another word.</div>}</div>}
+        {page === "templates" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><Layers size={14}/> COMPLETE ALBUM COMPOSITIONS</div><h1>Album <em>Templates.</em></h1><p>Complete starting layouts with photo areas, frames, typography and decorative layers. Backgrounds can be replaced separately.</p></div><div className="template-toolbar"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search templates"/></div><div className="filter-pills">{["All","Wedding","Engagement","Portrait","Family"].map(f=><button key={f} className={templateFilter===f?"active":""} onClick={()=>setTemplateFilter(f)}>{f}</button>)}</div></div><div className="template-grid">{filteredTemplates.map(t=><div className="template-card" key={t.id}><div className="template-art" style={{background:"linear-gradient(135deg,"+t.colors[0]+","+t.colors[1]+" 55%,"+t.colors[2]+")"}}><div className="template-art-frame"><small>{t.category.toUpperCase()} COLLECTION</small><strong>{t.name}</strong><i>beautifully remembered</i></div><span className="mood-tag">{t.mood}</span></div><div className="template-info"><div><strong>{t.name}</strong><small>{t.description}</small></div><button onClick={()=>applyTemplate(t)}>Use template <ChevronRight size={14}/></button></div></div>)}</div>{filteredTemplates.length===0&&<div className="empty-state">No templates match that search. Try another word.</div>}</div>}
+
+
+        {page === "backgroundLibrary" && <div className="page-content">
+          <div className="page-heading"><div className="eyebrow"><ImageIcon size={14}/> READY-MADE BACKGROUNDS</div><h1>Background <em>Library.</em></h1><p>Browse individual backgrounds. Open one in the builder or apply it to your current album design without replacing its other elements.</p></div>
+          <div className="template-toolbar"><div className="search-box"><Search size={16}/><input value={backgroundSearch} onChange={e=>setBackgroundSearch(e.target.value)} placeholder="Search backgrounds"/></div><div className="filter-pills background-filters">{["All",...BACKGROUND_CATEGORIES].map(category=><button key={category} className={backgroundCategory===category?"active":""} onClick={()=>setBackgroundCategory(category)}>{category}</button>)}</div></div>
+          <div className="background-grid">{BACKGROUND_PRESETS.filter(item=>(backgroundCategory==="All"||item.category===backgroundCategory)&&(item.name+" "+item.category).toLowerCase().includes(backgroundSearch.toLowerCase())).map(item=>{const doc=createBackgroundDocument(item);return <article className="background-card" key={item.id}><div className="background-art" style={{background:backgroundCss(doc)}}><span>{item.category}</span><strong>{item.name}</strong><small>SPREADLY BACKGROUND</small></div><div className="background-card-actions"><button className="outline-btn" onClick={()=>openBackgroundBuilder(doc)}>Open in Builder</button><button className="primary-btn" onClick={()=>applyBackground(doc)}>Apply to album</button></div></article>;})}</div>
+        </div>}
+
+        {page === "backgroundBuilder" && <div className="page-content">
+          <div className="studio-heading"><div><div className="eyebrow"><Palette size={14}/> INDEPENDENT DESIGN WORKSPACE</div><h1>Background <em>Builder.</em></h1><p>Create a reusable background. Your design is stored separately from album projects.</p></div><div className="studio-actions"><button className="outline-btn" onClick={()=>setPage("backgroundLibrary")}>Browse library</button><button className="primary-btn" onClick={saveBackground}><Save size={15}/> Save as new background</button></div></div>
+          <div className="builder-layout"><section className="tool-panel">
+            <div className="tool-section"><div className="tool-title"><span>01</span><div><strong>Design details</strong><small>Name and categorize your background</small></div></div><input className="builder-name" value={builderDoc.name||""} onChange={e=>setBuilderDoc(old=>({...old,name:e.target.value}))} placeholder="Background name"/><select className="builder-select" value={builderDoc.category||"Traditional Indian"} onChange={e=>setBuilderDoc(old=>({...old,category:e.target.value}))}>{BACKGROUND_CATEGORIES.map(x=><option key={x}>{x}</option>)}</select></div>
+            <div className="tool-section"><div className="tool-title"><span>02</span><div><strong>Background colors</strong><small>Change the palette independently</small></div></div><div className="builder-colors">{(builderDoc.background.colors||[]).slice(0,3).map((color,i)=><label key={i}><span>Color {i+1}</span><input type="color" value={color} onChange={e=>updateBuilder({background:{colors:builderDoc.background.colors.map((c,j)=>j===i?e.target.value:c)}})}/><code>{color}</code></label>)}</div><label className="range-label">Gradient direction <output>{builderDoc.background.direction||135}°</output></label><input className="range" type="range" min="0" max="360" value={builderDoc.background.direction||135} onChange={e=>updateBuilder({background:{direction:Number(e.target.value)}})}/><label className="range-label">Background type</label><select className="builder-select" value={builderDoc.background.type||"gradient"} onChange={e=>updateBuilder({background:{type:e.target.value}})}><option value="gradient">Linear gradient</option><option value="radial">Radial gradient</option><option value="solid">Solid color</option></select></div>
+            <div className="tool-section"><div className="tool-title"><span>03</span><div><strong>Texture & ornaments</strong><small>Optional decorative layer controls</small></div></div><select className="builder-select" value={builderDoc.background.texture||"none"} onChange={e=>updateBuilder({background:{texture:e.target.value}})}><option value="none">No texture</option><option value="paper">Soft paper grain</option><option value="silk">Silk-like finish</option></select><div className="ornament-actions">{["floral","botanical","mandala","gold","none"].map(asset=><button key={asset} className="outline-btn" onClick={()=>setBuilderDoc(old=>({...old,layers:asset==="none"?[]:[{id:"ornament-"+asset,type:"ornament",asset,x:.08,y:.08,scale:1,rotation:0,opacity:.32,locked:false,visible:true}]}))}>{asset}</button>)}</div><p className="policy-note">Decorative elements are separate editable layers in the saved design document.</p></div>
+            <div className="tool-section"><div className="tool-title"><span>04</span><div><strong>Use a photo as a background</strong><small>Optional image overlay</small></div></div><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>updateBuilder({background:{imageDataUrl:reader.result}});reader.readAsDataURL(file);}}/><p className="policy-note">This uses the selected image as a background only. It does not modify the original photograph or alter faces.</p></div>
+          </section><section className="builder-preview-panel"><div className="canvas-top"><div><span className="eyebrow-small">LIVE BACKGROUND PREVIEW</span><strong>{builderDoc.name||"Untitled background"}</strong></div><span className="canvas-size">Editable document</span></div><div className="builder-preview-stage"><div className="builder-preview" style={{background:backgroundCss(builderDoc)}}><div className="builder-preview-ornament">{builderDoc.layers?.[0]?.asset==="mandala"?"✺":builderDoc.layers?.[0]?.asset==="floral"?"❀":builderDoc.layers?.[0]?.asset==="botanical"?"❧":builderDoc.layers?.[0]?.asset==="gold"?"✧":""}</div><span>YOUR BACKGROUND DESIGN</span><strong>{builderDoc.name}</strong></div></div><div className="builder-preview-footer"><span>Saved as a separate editable background document</span><span>{builderDoc.layers?.length||0} decorative layers</span></div></section></div>
+        </div>}
+
+        {page === "myBackgrounds" && <div className="page-content">
+          <div className="studio-heading"><div><div className="eyebrow"><FolderOpen size={14}/> YOUR SAVED DESIGNS</div><h1>My <em>Backgrounds.</em></h1><p>Backgrounds are saved independently and can be reused across album projects.</p></div><button className="primary-btn" onClick={()=>{setBuilderDoc(createBackgroundDocument());setPage("backgroundBuilder");}}><Plus size={16}/> Create background</button></div>
+          {savedBackgrounds.length===0?<div className="empty-state large-empty"><div className="empty-icon"><FolderOpen size={25}/></div><h2>No saved backgrounds yet</h2><p>Create a background in the Builder and save it here.</p><button className="primary-btn" onClick={()=>setPage("backgroundBuilder")}>Open Background Builder</button></div>:<div className="background-grid">{savedBackgrounds.map(item=><article className="background-card" key={item.id}><div className="background-art" style={{background:backgroundCss(item)}}><span>{item.category}</span><strong>{item.name}</strong><small>MY BACKGROUND</small></div><div className="background-card-actions"><button className="outline-btn" onClick={()=>openBackgroundBuilder(item)}>Edit</button><button className="outline-btn" onClick={()=>{const copy={...item,id:makeId(),name:item.name+" copy",updatedAt:new Date().toISOString()};setSavedBackgrounds(old=>[copy,...old]);setToast("Background duplicated");}}><Copy size={14}/> Duplicate</button><button className="outline-btn" onClick={()=>{const name=window.prompt("Rename background",item.name);if(name?.trim())setSavedBackgrounds(old=>old.map(x=>x.id===item.id?{...x,name:name.trim()}:x));}}>Rename</button><button className="primary-btn" onClick={()=>applyBackground(item)}>Apply</button><button className="icon-btn danger" aria-label="Delete background" onClick={()=>{if(window.confirm("Delete this saved background?"))setSavedBackgrounds(old=>old.filter(x=>x.id!==item.id));}}><Trash2 size={15}/></button></div></article>)}</div>}
+        </div>}
 
         {page === "projects" && <div className="page-content"><div className="page-heading"><div className="eyebrow"><FolderOpen size={14}/> YOUR WORK</div><h1>My <em>projects.</em></h1><p>Your saved album concepts, stored in this browser.</p></div>{projects.length ? <div className="project-grid project-grid-large">{projects.map(p=><ProjectCard key={p.id} project={p} onOpen={openProject} onDelete={()=>setProjects(old=>old.filter(x=>x.id!==p.id))}/>)}</div> : <div className="empty-state large-empty"><div className="empty-icon"><FolderOpen size={25}/></div><h2>No projects just yet</h2><p>When you save a design from the studio, it will be kept here on this device.</p><button className="primary-btn" onClick={()=>setPage("studio")}><Plus size={16}/> Create your first project</button></div>}</div>}
 
