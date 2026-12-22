@@ -250,3 +250,13 @@ button:not(:disabled):active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Album Studio: upload-first, immersive editing workspace */
+.studio-entry{min-height:calc(100vh - 67px);padding:clamp(28px,6vw,90px);display:grid;grid-template-columns:minmax(300px,.9fr) minmax(320px,1.1fr);align-items:center;gap:5vw;background:radial-gradient(ellipse at 78% 48%,#392c22 0%,#211d19 42%,#191816 78%)}
+.studio-entry-copy{max-width:560px}.studio-entry-copy h1{font:400 clamp(48px,6vw,82px)/1.03 'Poppins',serif;letter-spacing:-2px;margin:22px 0;color:#f3ede6}.studio-entry-copy h1 em{color:#d4b17d;font-weight:400}.studio-entry-copy p{max-width:430px;color:#b4a99e;font-size:14px;line-height:1.8;margin:0 0 28px}.studio-upload-cta{height:52px;padding:0 22px;font-size:13px}.studio-entry-copy>small{display:block;margin-top:13px;color:#8d8277;font-size:10px;letter-spacing:.5px}.studio-entry-art{min-height:480px;position:relative;display:grid;place-items:center;perspective:1000px}.studio-entry-sheet,.studio-entry-sheet-back{position:absolute;width:min(72%,420px);aspect-ratio:1.28;background:linear-gradient(145deg,#eadbc7,#b89b7b);box-shadow:0 35px 80px #0008}.studio-entry-sheet{z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12% 8%;color:#574332;transform:rotate(-5deg);background:linear-gradient(180deg,#7d7564 0%,#c2a58a 45%,#eadbc7 46%)}.studio-entry-sheet:before{content:"";position:absolute;inset:7% 7% 39%;background:linear-gradient(135deg,#8b8172,#c9a98d 45%,#6c6257);border:7px solid #e9ddcc}.studio-entry-sheet span{font-size:8px;letter-spacing:3px}.studio-entry-sheet strong{font:italic clamp(28px,3vw,42px)/1.05 'Poppins',serif;text-align:center;margin:12px 0}.studio-entry-sheet i{font:italic 12px Georgia}.studio-entry-sheet-back{transform:rotate(7deg) translate(28px,5px);background:linear-gradient(135deg,#9b795b,#d8c5a9)}
+.album-editor-page{max-width:none!important;margin:0!important;padding:20px clamp(12px,2vw,30px)!important;min-height:calc(100vh - 67px)}
+.album-editor-page .editor-heading{margin-bottom:14px}
+.album-editor-page .editor-layout,.album-editor-page .editor-workspace{min-height:calc(100vh - 180px)}
+.album-editor-page .editor-canvas-panel{min-height:70vh}
+@media(max-width:760px){.studio-entry{grid-template-columns:1fr;padding:42px 7%;gap:12px}.studio-entry-art{min-height:300px}.studio-entry-sheet,.studio-entry-sheet-back{width:min(70%,330px)}.album-editor-page{padding:12px!important}}
