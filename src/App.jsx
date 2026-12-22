@@ -127,6 +127,7 @@ export default function App() {
   }
 
   function applyTemplate(template) {
+    setActiveBackground(null);
     setActiveTemplate(template.id);
     setPalette(template.colors.concat(template.colors).slice(0,5));
     setPage("studio");
