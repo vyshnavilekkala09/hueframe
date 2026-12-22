@@ -1,3 +1,9 @@
+
+/* Selected-photo transform control */
+.photo-transform-handle{position:absolute!important;right:5px;bottom:5px;width:15px;height:15px!important;min-height:15px;border:2px solid #fff;border-radius:3px;background:#c79b61;box-shadow:0 1px 8px #0009;z-index:5;cursor:nwse-resize;touch-action:none}
+.spread-photo-slot.selected{outline:2px solid #d5ae74;outline-offset:-2px}
+.spread-photo-slot img{object-fit:contain}
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
 :root{font-family:'Inter',sans-serif;color:#eee8e1;background:#171614;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto}
 *{box-sizing:border-box}body{margin:0;min-width:320px;background:#171614}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #d6b27c;outline-offset:3px}
