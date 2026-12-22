@@ -7,7 +7,7 @@ Spreadly is being developed as a local-first wedding and event album design stud
 This repository is under active phased development. The existing React/Vite interface is the starting point; advanced features are not represented as complete until implemented and tested.
 
 ### Available in the current frontend
-- Browser-based photo selection and palette sampling.
+- Photo selection with FastAPI palette extraction when the backend is running (browser fallback otherwise).
 - Palette-inspired background treatments and template starters.
 - Album-cover preview and browser-local project settings.
 - PNG cover-preview export.
