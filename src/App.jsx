@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getServerPalette } from "./lib/api.js";
+import { deleteStoredPhoto, loadPhotos, savePhotos } from "./lib/photoStorage.js";
 import AlbumEditor from "./components/AlbumEditor.jsx";
 import { BACKGROUND_CATEGORIES, BACKGROUND_PRESETS, createBackgroundDocument, backgroundCss } from "./lib/designDocument.js";
 import { BookOpen, LayoutDashboard, Images, Palette, FolderOpen, CircleHelp, Settings, Plus, Upload, Download, Sparkles, Search, ChevronRight, ChevronLeft, Check, X, Trash2, Copy, Image as ImageIcon, SlidersHorizontal, RotateCcw, Heart, Menu, ArrowUpRight, WandSparkles, Monitor, Layers, Eye, Save } from "lucide-react";
@@ -69,6 +70,11 @@ export default function App() {
   const [backgroundImageInput, setBackgroundImageInput] = useState(null);
   const inputRef = useRef(null);
 
+  useEffect(() => {
+    let active = true;
+    loadPhotos().then(restored => { if (active) setPhotos(restored); }).catch(error => { if (active) setToast(error.message || "Could not restore saved photos."); });
+    return () => { active = false; };
+  }, []);
   useEffect(() => { localStorage.setItem("spreadly-projects", JSON.stringify(projects)); }, [projects]);
   useEffect(() => { localStorage.setItem("spreadly-backgrounds", JSON.stringify(savedBackgrounds)); }, [savedBackgrounds]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(""), 2600); return () => clearTimeout(timer); }, [toast]);
@@ -83,24 +89,31 @@ export default function App() {
     return "radial-gradient(ellipse at 18% 18%," + c[0] + ",transparent 52%),radial-gradient(ellipse at 85% 80%," + c[2] + ",transparent 48%),linear-gradient(135deg," + c[1] + "," + c[3] + ")";
   }, [palette, backgroundStyle]);
 
-  function addFiles(fileList) {
-    const files = Array.from(fileList || []).filter(f => f.type.startsWith("image/"));
+  async function addFiles(fileList) {
+    const files = Array.from(fileList || []).filter(file => file.type.startsWith("image/"));
     if (!files.length) return;
-    const next = files.map(file => ({ id: makeId(), name: file.name, url: URL.createObjectURL(file), file }));
-    setPhotos(old => [...old, ...next]);
-    getServerPalette(next[0].file).then(colors => {
-      if (colors?.length) setPalette(colors);
-      else {
+    const pending = files.map(file => ({ id: makeId(), name: file.name, file, createdAt: new Date().toISOString() }));
+    try {
+      await savePhotos(pending);
+      const next = pending.map(photo => ({ ...photo, url: URL.createObjectURL(photo.file) }));
+      setPhotos(old => [...old, ...next]);
+      const first = next[0];
+      getServerPalette(first.file).then(colors => {
+        if (colors?.length) setPalette(colors);
+        else {
+          const img = new Image();
+          img.onload = () => setPalette(extractPalette(img));
+          img.src = first.url;
+        }
+      }).catch(() => {
         const img = new Image();
         img.onload = () => setPalette(extractPalette(img));
-        img.src = next[0].url;
-      }
-    }).catch(() => {
-      const img = new Image();
-      img.onload = () => setPalette(extractPalette(img));
-      img.src = next[0].url;
-    });
-    setToast(files.length + " photo" + (files.length > 1 ? "s" : "") + " added to your workspace");
+        img.src = first.url;
+      });
+      setToast(files.length + " photo" + (files.length > 1 ? "s" : "") + " saved on this device");
+    } catch (error) {
+      setToast(error.message || "Could not save these photos. Check available browser storage.");
+    }
   }
 
   function applyBackground(backgroundDoc) {
@@ -137,9 +150,21 @@ export default function App() {
   }
 
   function saveProject() {
-    const project = { id: makeId(), name: projectName.trim() || "Untitled album", template: activeTemplate, palette, photoNames: photos.map(p => p.name), updated: new Date().toISOString(), backgroundStyle, backgroundDocument: activeBackground };
-    setProjects(old => [project, ...old.filter(p => p.name !== project.name)].slice(0,30));
-    setToast("Project saved in this browser");
+    const name = projectName.trim() || "Untitled album";
+    const existing = projects.find(project => project.name === name);
+    const project = {
+      id: existing?.id || makeId(),
+      name,
+      template: activeTemplate,
+      palette,
+      photoIds: photos.map(photo => photo.id),
+      photoNames: photos.map(photo => photo.name),
+      updated: new Date().toISOString(),
+      backgroundStyle,
+      backgroundDocument: activeBackground
+    };
+    setProjects(old => [project, ...old.filter(item => item.id !== project.id)].slice(0, 30));
+    setToast("Project settings saved on this device");
   }
 
   function openProject(project) {
@@ -148,6 +173,10 @@ export default function App() {
     setPalette(project.palette || palette);
     setBackgroundStyle(project.backgroundStyle || "gradient");
     setActiveBackground(project.backgroundDocument || null);
+    if (Array.isArray(project.photoIds)) {
+      const wanted = new Set(project.photoIds);
+      setPhotos(old => old.filter(photo => wanted.has(photo.id)));
+    }
     setPage("studio");
   }
 
@@ -175,7 +204,10 @@ export default function App() {
     } else finish();
   }
 
-  function removePhoto(id) { setPhotos(old => old.filter(p => p.id !== id)); }
+  async function removePhoto(id) {
+    setPhotos(old => { const photo = old.find(item => item.id === id); if (photo?.url) URL.revokeObjectURL(photo.url); return old.filter(item => item.id !== id); });
+    try { await deleteStoredPhoto(id); } catch (error) { setToast(error.message || "Could not remove the saved photo."); }
+  }
   const filteredTemplates = starterTemplates.filter(t => (templateFilter === "All" || t.category === templateFilter) && (t.name.toLowerCase().includes(search.toLowerCase()) || t.description.toLowerCase().includes(search.toLowerCase())));
 
   return (
